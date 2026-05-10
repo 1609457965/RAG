@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG Q&A System</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- ============== APP SHELL ============== -->
+  <div id="app">
+
+    <!-- ===== HEADER ===== -->
+    <header id="header">
+      <div class="header-left">
+        <span class="header-logo">RAG Q&A</span>
+        <span class="header-status">
+          <span class="header-dot" id="header-dot" title="LLM status"></span>
+          <span id="header-status-text">检查中...</span>
+        </span>
+      </div>
+      <div class="header-right">
+        <span id="header-address">加载中...</span>
+      </div>
+    </header>
+
+    <!-- ===== SIDEBAR OVERLAY (mobile) ===== -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ===== LEFT SIDEBAR ===== -->
+    <aside id="sidebar">
+      <!-- Stats Cards -->
+      <div class="sidebar-stats" id="sidebar-stats">
+        <div class="stat-card" id="stat-documents">
+          <span class="stat-value">--</span>
+          <span class="stat-label">文档数</span>
+        </div>
+        <div class="stat-card" id="stat-chunks">
+          <span class="stat-value">--</span>
+          <span class="stat-label">文本块</span>
+        </div>
+        <div class="stat-card" id="stat-llm">
+          <span class="stat-value">--</span>
+          <span class="stat-label">LLM</span>
+        </div>
+        <div class="stat-card" id="stat-db">
+          <span class="stat-value">--</span>
+          <span class="stat-label">向量维度</span>
+        </div>
+      </div>
+
+      <!-- Upload Zone -->
+      <div class="upload-section">
+        <div class="upload-zone" id="upload-zone">
+          <div class="upload-zone-icon">&#128196;</div>
+          <div class="upload-zone-text">拖拽文件到此处上传</div>
+          <div class="upload-zone-hint">支持 PDF, DOCX, TXT, MD 等格式</div>
+          <input type="file" id="file-input" multiple accept=".pdf,.docx,.doc,.txt,.md,.csv,.xlsx,.pptx,.html,.json,.xml">
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="upload-buttons">
+        <button class="btn btn-outline btn-sm" id="btn-select-files">&#128193; 选择文件</button>
+        <button class="btn btn-outline btn-sm" id="btn-import-folder">&#128194; 导入文件夹</button>
+      </div>
+
+      <!-- Document List -->
+      <div class="doc-section">
+        <div class="doc-section-title">文档列表</div>
+        <ul class="doc-list" id="doc-list">
+          <!-- Populated by JS -->
+        </ul>
+        <div class="doc-empty" id="doc-empty" style="display:none;">暂无文档，请上传</div>
+      </div>
+    </aside>
+
+    <!-- ===== CENTER CHAT ===== -->
+    <main id="chat">
+      <!-- Welcome State -->
+      <div class="chat-welcome" id="chat-welcome">
+        <div class="chat-welcome-icon">&#129302;</div>
+        <h2 class="chat-welcome-title">有什么可以帮助你的？</h2>
+        <p class="chat-welcome-desc">基于已上传的文档，向 AI 提问获取答案</p>
+        <div class="chat-hints">
+          <button class="chat-hint" data-question="请总结所有文档的主要内容">&#128221; 总结文档内容</button>
+          <button class="chat-hint" data-question="文档中提到了哪些关键概念？">&#128269; 提取关键概念</button>
+          <button class="chat-hint" data-question="请列出文档中的主要论点">&#128220; 列出主要论点</button>
+        </div>
+      </div>
+
+      <!-- Message List -->
+      <div class="chat-messages" id="chat-messages"></div>
+
+      <!-- Composer -->
+      <div class="chat-composer" id="chat-composer">
+        <div class="composer-controls">
+          <div class="composer-topk">
+            <span>Top-K:</span>
+            <input type="range" id="topk-slider" min="1" max="10" value="5" step="1">
+            <span class="composer-topk-value" id="topk-value">5</span>
+          </div>
+        </div>
+        <div class="composer-row">
+          <textarea id="chat-input" placeholder="输入你的问题..." rows="1"></textarea>
+          <button class="btn-send" id="btn-send" title="发送">&#10148;</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== RIGHT SOURCE PANEL ===== -->
+    <section id="source-panel">
+      <div class="source-panel-header" id="source-panel-header">
+        &#128206; 引用来源 (<span id="source-count">0</span>)
+      </div>
+      <div class="source-panel-list" id="source-panel-list">
+        <div class="source-panel-empty" id="source-panel-empty">提问后将在此处显示引用来源</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============== TEMPLATES ============== -->
+
+  <!-- Source Card Template -->
+  <template id="tmpl-source-card">
+    <div class="source-card">
+      <div class="source-card-ring">
+        <span class="source-card-ring-score"></span>
+      </div>
+      <div class="source-card-info">
+        <div class="source-card-name"></div>
+        <div class="source-card-text"></div>
+        <span class="source-card-badge"></span>
+      </div>
+    </div>
+  </template>
+
+  <!-- AI Message Template -->
+  <template id="tmpl-msg-ai">
+    <div class="message message-ai">
+      <div class="message-avatar">AI</div>
+      <div class="message-body"></div>
+    </div>
+  </template>
+
+  <!-- User Message Template -->
+  <template id="tmpl-msg-user">
+    <div class="message message-user">
+      <div class="message-avatar">U</div>
+      <div class="message-body"></div>
+    </div>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

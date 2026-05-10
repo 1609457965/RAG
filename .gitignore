@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+dist/
+
+# Environment
+.env
+!.env.example
+
+# Data (user's documents)
+data/documents/*
+data/uploads/*
+data/index/*
+data/rag.sqlite3
+!data/documents/.gitkeep
+!data/uploads/.gitkeep
+
+# Models (large files)
+hf-cache/
+torch-cache/
+pip-cache/
+nvidia-cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Superpowers
+.superpowers/
+docs/superpowers/
+
+# Logs
+/tmp/
+*.log
+
+# External data sources (too large)
+external/
+maxkb_import/
+
+# Docker
+DockerData/

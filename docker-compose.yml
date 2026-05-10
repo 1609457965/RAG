@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  rag:
+    build: .
+    image: rag-enterprise:latest
+    container_name: rag-app
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist user data (documents, uploads, index, database)
+      - ./data:/app/data
+      # Persist downloaded models (so they survive container rebuilds)
+      - rag-models:/app/models
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  # Optional: GPU-enabled variant
+  rag-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    image: rag-enterprise:gpu
+    container_name: rag-app-gpu
+    profiles:
+      - gpu
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - rag-models-gpu:/app/models
+    env_file:
+      - .env
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  rag-models:
+  rag-models-gpu:
